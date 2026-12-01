@@ -54,6 +54,7 @@ endif()
 
 option(GR4_BUILD_TESTING "Build tests in the child projects" ON)
 option(GR4_FETCH_DEPS "Build and install third-party dependencies with gnuradio4-deps" ON)
+option(GR4_PREFER_SYSTEM_PACKAGES "Prefer installed packages when building third-party dependencies" OFF)
 option(GR4_WARNINGS_AS_ERRORS "Build child projects with warnings as errors" ON)
 option(GR4_ADDRESS_SANITIZER "Build child projects with AddressSanitizer" OFF)
 option(GR4_UB_SANITIZER "Build child projects with UndefinedBehaviorSanitizer" OFF)
@@ -184,6 +185,7 @@ function(gr4_add_project name)
         ${toolchain_args})
     list(JOIN dependency_cmake_args "|" dependency_cmake_args_value)
     list(APPEND cmake_args
+        "-DGR_DEPS_PREFER_SYSTEM_PACKAGES:BOOL=${GR4_PREFER_SYSTEM_PACKAGES}"
         "-DGR_DEPS_INSTALL_PREFIX:PATH=${CMAKE_INSTALL_PREFIX}"
         "-DGR_DEPS_BUILD_TYPE:STRING=${dependency_build_type}"
         "-DGR_DEPS_EXTRA_CMAKE_ARGS:STRING=${dependency_cmake_args_value}")

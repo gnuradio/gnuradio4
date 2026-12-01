@@ -14,10 +14,17 @@ The core stack uses C++23 and requires:
   recommended)
 
 The full workspace additionally requires Node.js 22 and npm. Individual
-modules can require further system packages. By default, the `gnuradio4-deps`
-module builds and installs selected third-party packages into the workspace
-prefix before core configures. The `offline` profile uses preinstalled
-packages.
+modules can require further system packages. Local profiles set
+`GR4_PREFER_SYSTEM_PACKAGES=ON`: `gnuradio4-deps` reuses suitable installed
+packages and builds missing or unsuitable dependencies into the workspace
+prefix before core configures. Use `CMAKE_PREFIX_PATH` for packages outside
+the standard search paths. Configuration reports each dependency's source;
+package discovery logs are under the dependency build's `system-packages/`.
+
+The `ci` and `full-ci` profiles set this preference to `OFF` so integration
+continues to exercise the pinned source builds. To use the same policy locally,
+configure with `-DGR4_PREFER_SYSTEM_PACKAGES=OFF`. The `offline` profile sets
+`GR4_FETCH_DEPS=OFF` and requires all dependencies to be preinstalled.
 
 ## Standard profiles
 

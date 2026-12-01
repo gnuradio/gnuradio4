@@ -13,6 +13,7 @@
       "cacheVariables": {
         "BUILD_SHARED_LIBS": "ON",
         "GR4_FETCH_DEPS": "ON",
+        "GR4_PREFER_SYSTEM_PACKAGES": "ON",
         "GR4_ADDRESS_SANITIZER": "OFF",
         "GR4_UB_SANITIZER": "OFF",
         "GR4_MODULE_GROUPS": "base"
@@ -90,6 +91,7 @@
       "inherits": "base",
       "binaryDir": "${sourceDir}/build/ci",
       "cacheVariables": {
+        "GR4_PREFER_SYSTEM_PACKAGES": "OFF",
         "CMAKE_BUILD_TYPE": "RelWithAssert",
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/ci",
         "GR4_BUILD_TESTING": "ON",
