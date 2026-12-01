@@ -17,8 +17,10 @@ if(GR4_FETCH_DEPS)
       "-DTARGET_GR_CONTROL_PLANE:BOOL=$<TARGET_EXISTS:gnuradio4-control-plane>"
       "-DTARGET_GR_STUDIO:BOOL=$<TARGET_EXISTS:gnuradio4-studio-blocks>"
       "-DTARGET_TESTS:BOOL=${GR4_BUILD_TESTING}"
-      # Core and blocks configure Boost.UT even with tests disabled.
-      "-DENABLE_BOOST_UT:BOOL=ON")
+      # Blocks examples and core's exported benchmark harness still need Boost.UT with tests off.
+      # Mark it explicit so gr-deps keeps it when ON matches the previous group default.
+      "-DENABLE_BOOST_UT:BOOL=ON"
+      "-D_GR_DEPS_ENABLE_BOOST_UT_USER_SET:INTERNAL=ON")
   set(gr4_core_dependencies DEPENDS gnuradio4-deps)
 endif()
 
