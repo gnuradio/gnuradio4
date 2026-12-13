@@ -30,15 +30,20 @@ source build/dev/activate.sh
 
 | Preset | Configuration | Intended use | Install prefix |
 | --- | --- | --- | --- |
-| `dev` | RelWithAssert, tests, warnings as errors | Normal development | `install/` |
-| `debug` | Debug, tests | Debugger-friendly development | `install/debug/` |
-| `release` | Release, no tests | Performance and install validation | `install/release/` |
-| `asan` | Debug, tests, AddressSanitizer | Memory-error diagnostics | `install/asan/` |
-| `ubsan` | Debug, tests, UndefinedBehaviorSanitizer | Undefined-behavior diagnostics | `install/ubsan/` |
-| `offline` | RelWithAssert, tests, system dependencies | No dependency downloads | `install/offline/` |
-| `ci` | RelWithAssert, tests, warnings as errors | Base-stack integration CI | `install/ci/` |
-| `full` | RelWithAssert, tests, ZeroMQ/SDR/Audio blocks, control-plane, Studio | Complete application development | `install/full/` |
-| `full-ci` | RelWithAssert, tests, ZeroMQ/SDR/Audio blocks, control-plane, Studio | Complete integration CI | `install/full-ci/` |
+| `dev` | RelWithAssert, warnings as errors | Normal development | `install/` |
+| `debug` | Debug | Debugger-friendly development | `install/debug/` |
+| `release` | Release, no registered child tests | Performance and install validation | `install/release/` |
+| `asan` | Debug, AddressSanitizer | Memory-error diagnostics | `install/asan/` |
+| `ubsan` | Debug, UndefinedBehaviorSanitizer | Undefined-behavior diagnostics | `install/ubsan/` |
+| `offline` | RelWithAssert, system dependencies | No dependency downloads | `install/offline/` |
+| `ci` | RelWithAssert, warnings as errors | Base-stack integration CI | `install/ci/` |
+| `full` | RelWithAssert, ZeroMQ/SDR/Audio blocks, control-plane, Studio | Complete application development | `install/full/` |
+| `full-ci` | RelWithAssert, ZeroMQ/SDR/Audio blocks, control-plane, Studio | Complete integration CI | `install/full-ci/` |
+
+No profile builds the core or blocks tests; they run in each component's own
+CI. Every profile except `release` builds the tests of modules registered with
+`TESTS` (see [Module configuration](modules.md)). [Testing](testing.md) shows
+how to enable the core and blocks tests in a workspace build.
 
 `RelWithAssert` is a custom configuration. The workspace initializes it in every
 CMake child with optimization and assertions enabled (`-O2 -DASSERT_ENABLED`
