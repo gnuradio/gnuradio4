@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.27)
 project(gr4-super NONE)
 
 include(ExternalProject)
+include(cmake/DependencyPackages.cmake)
 include(cmake/ModuleRegistry.cmake)
 find_package(Git REQUIRED)
 
@@ -54,6 +55,7 @@ endif()
 
 option(GR4_BUILD_TESTING "Build tests in the child projects" ON)
 option(GR4_FETCH_DEPS "Build and install third-party dependencies with gnuradio4-deps" ON)
+option(PREFER_SYSTEM_PACKAGES "Use compatible installed packages before building third-party dependencies" ON)
 option(GR4_WARNINGS_AS_ERRORS "Build child projects with warnings as errors" ON)
 option(GR4_ADDRESS_SANITIZER "Build child projects with AddressSanitizer" OFF)
 option(GR4_UB_SANITIZER "Build child projects with UndefinedBehaviorSanitizer" OFF)
@@ -187,22 +189,35 @@ function(gr4_add_project name)
         "-DGR_DEPS_INSTALL_PREFIX:PATH=${CMAKE_INSTALL_PREFIX}"
         "-DGR_DEPS_BUILD_TYPE:STRING=${dependency_build_type}"
         "-DGR_DEPS_EXTRA_CMAKE_ARGS:STRING=${dependency_cmake_args_value}")
+    gr4_dependency_package_args(package_args "${prefix_path}" ${toolchain_args})
+    list(APPEND cmake_args ${package_args})
     # The dependency superbuild installs each package during its build step.
     set(install_command_args INSTALL_COMMAND "${CMAKE_COMMAND}" -E true)
   endif()
   list(APPEND cmake_args ${toolchain_args} ${GR4_EXTRA_CMAKE_ARGS} ${PROJECT_CMAKE_ARGS})
 
-  set(build_command_args "")
+  set(build_environment "")
   if(NOT gr4_effective_build_parallel_level STREQUAL "")
-    set(build_command_args
-        BUILD_COMMAND
-          "${CMAKE_COMMAND}" -E env
-          "CMAKE_BUILD_PARALLEL_LEVEL=${gr4_effective_build_parallel_level}"
-          "${CMAKE_COMMAND}" --build "<BINARY_DIR>")
+    list(APPEND build_environment "CMAKE_BUILD_PARALLEL_LEVEL=${gr4_effective_build_parallel_level}")
     if(name STREQUAL "gnuradio4-core")
       list(APPEND cmake_args
         "-DGR_BUILD_PARALLEL_LEVEL:STRING=${gr4_effective_build_parallel_level}")
     endif()
+  endif()
+  if(name STREQUAL "gnuradio4-deps" AND PREFER_SYSTEM_PACKAGES)
+    # Dependency builds (for example cppzmq using an installed libzmq) must
+    # see the same extra prefixes as the package probe and the GR projects.
+    cmake_path(CONVERT "$ENV{CMAKE_PREFIX_PATH}" TO_CMAKE_PATH_LIST environment_prefixes)
+    set(dependency_prefixes ${prefix_path} ${environment_prefixes})
+    cmake_path(CONVERT "${dependency_prefixes}" TO_NATIVE_PATH_LIST dependency_prefix_path)
+    string(REPLACE ";" "|" dependency_prefix_path "${dependency_prefix_path}")
+    list(APPEND build_environment "CMAKE_PREFIX_PATH=${dependency_prefix_path}")
+  endif()
+  set(build_command_args "")
+  if(build_environment)
+    set(build_command_args BUILD_COMMAND
+        "${CMAKE_COMMAND}" -E env ${build_environment}
+        "${CMAKE_COMMAND}" --build "<BINARY_DIR>")
   endif()
 
   set(source_subdir_args "")
@@ -379,6 +394,28 @@ add_custom_target(gr4 ALL DEPENDS ${project_targets})
 add_custom_target(sources DEPENDS ${source_targets})
 
 set(integration_test_targets "")
+if(TARGET gnuradio4-deps)
+  ExternalProject_Get_Property(gnuradio4-deps SOURCE_DIR)
+  set(dependency_smoke_args "")
+  foreach(variable CMAKE_C_COMPILER CMAKE_CXX_COMPILER CMAKE_TOOLCHAIN_FILE)
+    if(DEFINED ${variable} AND NOT "${${variable}}" STREQUAL "")
+      list(APPEND dependency_smoke_args "-D${variable}:FILEPATH=${${variable}}")
+    endif()
+  endforeach()
+  add_custom_target(
+    dependency-selection-smoke
+    COMMAND "${CMAKE_COMMAND}"
+      -S "${CMAKE_SOURCE_DIR}/tests/dependency-selection"
+      -B "${CMAKE_BINARY_DIR}/tests/dependency-selection"
+      -G "${CMAKE_GENERATOR}"
+      "-DGR4_DEPS_SOURCE_DIR:PATH=${SOURCE_DIR}"
+      ${dependency_smoke_args}
+    DEPENDS gnuradio4-deps-download
+    USES_TERMINAL
+    VERBATIM
+    COMMENT "Checking installed dependency selection and source-only reconfiguration")
+  list(APPEND integration_test_targets dependency-selection-smoke)
+endif()
 if(UNIX)
   add_custom_target(
     activate-smoke
@@ -390,10 +427,13 @@ endif()
 
 if("gnuradio4-blocks" IN_LIST GR4_SELECTED_MODULES)
   set(smoke_binary_dir "${CMAKE_BINARY_DIR}/tests/oot-smoke")
+  set(smoke_prefix_path "${CMAKE_INSTALL_PREFIX}")
+  list(APPEND smoke_prefix_path ${CMAKE_PREFIX_PATH})
+  string(REPLACE ";" "\\;" smoke_prefix_arg "${smoke_prefix_path}")
   set(smoke_cmake_args
       "-DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}"
       "-DCMAKE_USER_MAKE_RULES_OVERRIDE:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/BuildTypeDefaults.cmake"
-      "-DCMAKE_PREFIX_PATH:PATH=${CMAKE_INSTALL_PREFIX}")
+      "-DCMAKE_PREFIX_PATH:STRING=${smoke_prefix_arg}")
   foreach(variable CMAKE_C_COMPILER CMAKE_CXX_COMPILER CMAKE_TOOLCHAIN_FILE)
     if(DEFINED ${variable} AND NOT "${${variable}}" STREQUAL "")
       list(APPEND smoke_cmake_args "-D${variable}:FILEPATH=${${variable}}")
@@ -416,6 +456,7 @@ if("gnuradio4-blocks" IN_LIST GR4_SELECTED_MODULES)
       --no-tests=error
     DEPENDS gnuradio4-blocks
     USES_TERMINAL
+    VERBATIM
     COMMENT "Building and testing an out-of-tree consumer against the installed GNU Radio 4 SDK")
   list(APPEND integration_test_targets oot-smoke)
 endif()
