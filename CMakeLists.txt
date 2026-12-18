@@ -161,7 +161,6 @@ function(gr4_add_project name)
       "-DBUILD_SHARED_LIBS:BOOL=${BUILD_SHARED_LIBS}"
       "-DENABLE_TESTING:BOOL=${child_testing}"
       "-DPKG_CONFIG_USE_CMAKE_PREFIX_PATH:BOOL=ON"
-      "-DGR_USE_FETCHCONTENT_DEPS:BOOL=OFF"
       "-DWARNINGS_AS_ERRORS:BOOL=${GR4_WARNINGS_AS_ERRORS}"
       "-DADDRESS_SANITIZER:BOOL=${GR4_ADDRESS_SANITIZER}"
       "-DUB_SANITIZER:BOOL=${GR4_UB_SANITIZER}")
@@ -189,7 +188,7 @@ function(gr4_add_project name)
         "-DGR_DEPS_INSTALL_PREFIX:PATH=${CMAKE_INSTALL_PREFIX}"
         "-DGR_DEPS_BUILD_TYPE:STRING=${dependency_build_type}"
         "-DGR_DEPS_EXTRA_CMAKE_ARGS:STRING=${dependency_cmake_args_value}")
-    gr4_dependency_package_args(package_args "${prefix_path}" ${toolchain_args})
+    gr4_dependency_package_args(package_args "${prefix_path}" "${GR4_SELECTED_MODULES}" ${toolchain_args})
     list(APPEND cmake_args ${package_args})
     # The dependency superbuild installs each package during its build step.
     set(install_command_args INSTALL_COMMAND "${CMAKE_COMMAND}" -E true)
@@ -383,7 +382,8 @@ foreach(source_dir IN LISTS GR4_EXTRA_PROJECTS)
   list(APPEND GR4_MODULES "${project_name}")
 endforeach()
 
-gr4_realize_modules()
+gr4_select_modules(GR4_SELECTED_MODULES)
+gr4_realize_modules("${GR4_SELECTED_MODULES}")
 
 get_property(project_targets GLOBAL PROPERTY GR4_PROJECT_TARGETS)
 get_property(source_targets GLOBAL PROPERTY GR4_SOURCE_TARGETS)
