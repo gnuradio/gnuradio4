@@ -42,5 +42,7 @@ into consumer builds.
 
 When `GR4_FETCH_DEPS` is enabled, `check` also runs
 `dependency-selection-smoke`. It configures the dependency superbuild with a
-fixture package and verifies package preference, source-only mode and explicit
-overrides through reconfiguration of the same build tree.
+fixture package and verifies package preference, source-only mode, test-mode
+changes and explicit overrides through reconfiguration of the same build tree.
+It also checks that Control Plane requires Boost and cpp-httplib CMake package
+configs, while Studio blocks can use cpp-httplib's pkg-config metadata.

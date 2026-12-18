@@ -1,6 +1,6 @@
 # gr-deps owns the actual dependency builds. The workspace chooses which
 # installed packages can satisfy them before those builds are configured.
-function(gr4_dependency_package_args output prefix_path)
+function(gr4_dependency_package_args output prefix_path selected_modules)
   set(packages MAGIC_ENUM VIR_SIMD BOOST_UT HTTPLIB SOAPY_SDR LIBZMQ CPPZMQ
                LIBSOUNDIO NLOHMANN_JSON BOOST ZLIB GTEST OPENSSL)
   set(installed_packages "")
@@ -21,11 +21,17 @@ function(gr4_dependency_package_args output prefix_path)
       list(APPEND generator_args -T "${CMAKE_GENERATOR_TOOLSET}")
     endif()
 
-    # Native core/blocks tests require the httplib CMake package; the
-    # applications also support pkg-config. Use the same testing defaults and
-    # argument precedence as gr4_add_project.
+    # Control Plane and native core/blocks tests require the httplib CMake
+    # package. Studio blocks also accept pkg-config. Match the selected
+    # components and gr4_add_project's testing defaults and arg precedence.
     set(httplib_requires_config OFF)
+    if("gnuradio4-control-plane" IN_LIST selected_modules)
+      set(httplib_requires_config ON)
+    endif()
     foreach(module gnuradio4-core gnuradio4-blocks)
+      if(NOT module IN_LIST selected_modules)
+        continue()
+      endif()
       _gr4_get_module_property(module_tests "${module}" TESTS)
       _gr4_get_module_property(module_args "${module}" CMAKE_ARGS)
       _gr4_get_module_property(args_variable "${module}" CMAKE_ARGS_VARIABLE)

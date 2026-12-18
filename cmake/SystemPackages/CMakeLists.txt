@@ -47,9 +47,8 @@ if(httplib_FOUND AND TARGET httplib::httplib
    AND (NOT httplib_VERSION OR httplib_VERSION VERSION_GREATER_EQUAL 0.18.1))
   list(APPEND installed_packages HTTPLIB)
 elseif(NOT httplib_FOUND AND NOT GR4_HTTPLIB_REQUIRES_CONFIG AND PkgConfig_FOUND)
-  # Control Plane's pkg-config fallback also requires these link libraries.
-  pkg_check_modules(GR4_SYSTEM_HTTP QUIET cpp-httplib>=0.18.1 openssl
-                    libbrotlicommon libbrotlidec libbrotlienc)
+  # Studio blocks still accept cpp-httplib through pkg-config.
+  pkg_check_modules(GR4_SYSTEM_HTTP QUIET cpp-httplib>=0.18.1)
   if(GR4_SYSTEM_HTTP_FOUND)
     list(APPEND installed_packages HTTPLIB)
   endif()
@@ -97,11 +96,11 @@ if(nlohmann_json_FOUND AND TARGET nlohmann_json::nlohmann_json)
   list(APPEND installed_packages NLOHMANN_JSON)
 endif()
 
-set(Boost_NO_BOOST_CMAKE ON)
-find_package(Boost QUIET)
-if(Boost_FOUND AND (TARGET Boost::headers OR TARGET Boost::boost))
-  find_path(GR4_SYSTEM_BOOST_ASIO NAMES boost/asio.hpp PATHS ${Boost_INCLUDE_DIRS} NO_DEFAULT_PATH)
-  find_path(GR4_SYSTEM_BOOST_BEAST NAMES boost/beast.hpp PATHS ${Boost_INCLUDE_DIRS} NO_DEFAULT_PATH)
+find_package(Boost CONFIG QUIET)
+if(Boost_FOUND AND TARGET Boost::headers)
+  get_target_property(boost_include_dirs Boost::headers INTERFACE_INCLUDE_DIRECTORIES)
+  find_path(GR4_SYSTEM_BOOST_ASIO NAMES boost/asio.hpp PATHS ${Boost_INCLUDE_DIRS} ${boost_include_dirs} NO_DEFAULT_PATH)
+  find_path(GR4_SYSTEM_BOOST_BEAST NAMES boost/beast.hpp PATHS ${Boost_INCLUDE_DIRS} ${boost_include_dirs} NO_DEFAULT_PATH)
   if(GR4_SYSTEM_BOOST_ASIO AND GR4_SYSTEM_BOOST_BEAST)
     list(APPEND installed_packages BOOST)
   endif()

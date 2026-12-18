@@ -261,9 +261,7 @@ function(gr4_select_modules output)
   set("${output}" "${ordered_modules}" PARENT_SCOPE)
 endfunction()
 
-function(gr4_realize_modules)
-  gr4_select_modules(selected_modules)
-
+function(gr4_realize_modules selected_modules)
   foreach(name IN LISTS selected_modules)
     _gr4_get_module_property(module_type "${name}" TYPE)
     _gr4_get_module_property(module_source_dir "${name}" SOURCE_DIR)
@@ -335,6 +333,4 @@ function(gr4_realize_modules)
         ${test_argument})
     endif()
   endforeach()
-
-  set(GR4_SELECTED_MODULES "${selected_modules}" PARENT_SCOPE)
 endfunction()
