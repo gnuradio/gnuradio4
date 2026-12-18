@@ -16,11 +16,7 @@ if(GR4_FETCH_DEPS)
       "-DTARGET_GR_BLOCKS:BOOL=$<TARGET_EXISTS:gnuradio4-blocks>"
       "-DTARGET_GR_CONTROL_PLANE:BOOL=$<TARGET_EXISTS:gnuradio4-control-plane>"
       "-DTARGET_GR_STUDIO:BOOL=$<TARGET_EXISTS:gnuradio4-studio-blocks>"
-      "-DTARGET_TESTS:BOOL=${GR4_BUILD_TESTING}"
-      # Blocks examples and core's exported benchmark harness still need Boost.UT with tests off.
-      # Mark it explicit so gr-deps keeps it when ON matches the previous group default.
-      "-DENABLE_BOOST_UT:BOOL=ON"
-      "-D_GR_DEPS_ENABLE_BOOST_UT_USER_SET:INTERNAL=ON")
+      "-DTARGET_TESTS:BOOL=${GR4_BUILD_TESTING}")
   set(gr4_core_dependencies DEPENDS gnuradio4-deps)
 endif()
 
@@ -81,7 +77,7 @@ gr4_register_module(
   DEPENDS gnuradio4-blocks
   CMAKE_ARGS
     "-DCMAKE_CXX_FLAGS_INIT:STRING=-D_GLIBCXX_USE_TBB_PAR_BACKEND=0"
-    "-DCMAKE_PROJECT_INCLUDE:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/EnableTesting.cmake")
+    "-DCMAKE_PROJECT_INCLUDE:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/StudioBlockSetup.cmake")
 
 gr4_register_module(
   NAME gnuradio4-studio

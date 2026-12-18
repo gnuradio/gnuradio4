@@ -110,7 +110,8 @@ repository's package scripts rather than `CMAKE_ARGS`.
 | `GR4_CONTROL_PLANE_REPOSITORY`, `GR4_CONTROL_PLANE_REF` | GNU Radio, `main` | Control-plane clone source and revision |
 | `GR4_STUDIO_REPOSITORY`, `GR4_STUDIO_REF` | GNU Radio, `main` | Studio clone source and revision |
 | `GR4_BUILD_TESTING` | `ON` | Allow explicitly registered child-project tests |
-| `GR4_FETCH_DEPS` | `ON` | Build selected third-party packages with `gnuradio4-deps` in the shared prefix. Set to `OFF` to use preinstalled packages. |
+| `GR4_FETCH_DEPS` | `ON` | Allow building third-party packages with `gnuradio4-deps` in the shared prefix. Set to `OFF` to require preinstalled packages. |
+| `PREFER_SYSTEM_PACKAGES` | `ON` | Reuse compatible installed packages and build missing dependencies. Set to `OFF` to build the selected dependencies from pinned sources. |
 | `GR4_WARNINGS_AS_ERRORS` | `ON` | Treat child warnings as errors |
 | `GR4_ADDRESS_SANITIZER` | `OFF` | Enable AddressSanitizer in children |
 | `GR4_UB_SANITIZER` | `OFF` | Enable UndefinedBehaviorSanitizer in children |

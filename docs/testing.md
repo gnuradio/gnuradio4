@@ -39,3 +39,8 @@ tests/activate-smoke.sh
 that discovers all three installed CMake packages. It verifies the installed
 SDK rather than allowing headers or CMake targets from source trees to leak
 into consumer builds.
+
+When `GR4_FETCH_DEPS` is enabled, `check` also runs
+`dependency-selection-smoke`. It configures the dependency superbuild with a
+fixture package and verifies package preference, source-only mode and explicit
+overrides through reconfiguration of the same build tree.
