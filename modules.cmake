@@ -1,6 +1,25 @@
 # Ordered GNU Radio 4 module manifest. Dependencies must be declared before
 # consumers so the generated ExternalProject graph remains easy to inspect.
 
+set(gr4_core_dependencies "")
+if(GR4_FETCH_DEPS)
+  gr4_register_module(
+    NAME gnuradio4-deps
+    TYPE CMAKE
+    SOURCE_DIR gnuradio4-deps
+    SOURCE_KEY DEPS
+    OPTIONS_KEY DEPS
+    REPOSITORY https://github.com/gnuradio/gnuradio4-deps.git
+    REF main
+    CMAKE_ARGS
+      "-DTARGET_GR_CORE:BOOL=ON"
+      "-DTARGET_GR_BLOCKS:BOOL=$<TARGET_EXISTS:gnuradio4-blocks>"
+      "-DTARGET_GR_CONTROL_PLANE:BOOL=$<TARGET_EXISTS:gnuradio4-control-plane>"
+      "-DTARGET_GR_STUDIO:BOOL=$<TARGET_EXISTS:gnuradio4-studio-blocks>"
+      "-DTARGET_TESTS:BOOL=${GR4_BUILD_TESTING}")
+  set(gr4_core_dependencies DEPENDS gnuradio4-deps)
+endif()
+
 gr4_register_module(
   NAME gnuradio4-core
   TYPE CMAKE
@@ -9,7 +28,8 @@ gr4_register_module(
   OPTIONS_KEY CORE
   REPOSITORY https://github.com/gnuradio/gnuradio4-core.git
   REF main
-  GROUPS base)
+  GROUPS base
+  ${gr4_core_dependencies})
 
 gr4_register_module(
   NAME gnuradio4-blocks
@@ -57,7 +77,7 @@ gr4_register_module(
   DEPENDS gnuradio4-blocks
   CMAKE_ARGS
     "-DCMAKE_CXX_FLAGS_INIT:STRING=-D_GLIBCXX_USE_TBB_PAR_BACKEND=0"
-    "-DCMAKE_PROJECT_INCLUDE:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/EnableTesting.cmake")
+    "-DCMAKE_PROJECT_INCLUDE:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/StudioBlockSetup.cmake")
 
 gr4_register_module(
   NAME gnuradio4-studio

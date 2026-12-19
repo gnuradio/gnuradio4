@@ -14,9 +14,32 @@ The core stack uses C++23 and requires:
   recommended)
 
 The full workspace additionally requires Node.js 22 and npm. Individual
-modules can require further system packages. Development presets allow the
-child projects to fetch selected dependencies; the `offline` profile uses only
-system dependencies.
+modules can require further system packages. By default, the workspace uses
+compatible installed third-party packages and builds missing packages with
+`gnuradio4-deps` into the workspace prefix before core configures. The
+`offline` profile requires preinstalled packages.
+
+## Third-party dependencies
+
+`PREFER_SYSTEM_PACKAGES` defaults to `ON`. The workspace checks packages using
+the selected toolchain and `CMAKE_PREFIX_PATH`, including packages already
+installed in the active profile's prefix. It reports which compatible
+packages it found during configuration. Missing or incompatible packages are
+built from source by `gnuradio4-deps`.
+
+To build the selected dependencies from their pinned sources even when
+compatible packages are installed, configure with:
+
+```sh
+cmake --preset full -DPREFER_SYSTEM_PACKAGES=OFF
+```
+
+Reconfigure with `-DPREFER_SYSTEM_PACKAGES=ON` to resume the default package
+selection. Dependency selection is refreshed at configuration time. Existing
+installed files are retained, and the shared workspace prefix remains first in
+the child projects' package search path. Use a separate build and install
+prefix if you need to compare dependency providers without sharing installed
+files. `GR4_DEPS_CMAKE_ARGS` can override individual `ENABLE_*` selections.
 
 ## Standard profiles
 
