@@ -63,7 +63,6 @@ option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 # modules; OFF and empty defer to module selection so stale preset caches do
 # not override GR4_MODULE_GROUPS.
 foreach(legacy_option
-    GR4_ENABLE_INCUBATOR
     GR4_ENABLE_CONTROL_PLANE
     GR4_ENABLE_STUDIO)
   set(
