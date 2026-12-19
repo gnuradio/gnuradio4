@@ -50,10 +50,6 @@ source build/full/activate.sh
 gr4-studio
 ```
 
-Incubator is opt-in and is excluded from both `dev` and `full` by default. To
-add it to the full workspace, configure with
-`cmake --preset full -DGR4_MODULES=gr4-incubator` before building.
-
 On Ubuntu hosts with restricted unprivileged user namespaces, run
 `gr4-studio-sandbox-setup` once before launching Studio. See the
 [Studio guide](docs/studio.md#desktop-studio) for details.
@@ -93,7 +89,6 @@ and their groups. The supplied `dev` profile selects `base`; `full` selects
 | `gnuradio4-control-plane` | Runtime control service with HTTP and WebSocket APIs | `full`, `applications` |
 | `gnuradio4-studio-blocks` | Studio-specific C++ blocks | `full`, `applications` |
 | `gnuradio4-studio` | Browser and desktop Studio application | `full`, `applications` |
-| `gr4-incubator` | Experimental blocks, schedulers, and utilities | `experimental` |
 
 The two Studio modules share the `gnuradio4-studio` repository. The superbuild
 builds and installs the desktop application; the published container provides
@@ -108,14 +103,13 @@ flowchart LR
     core[gnuradio4-core] --> blocks[gnuradio4-blocks]
     blocks --> control[gnuradio4-control-plane]
     blocks --> studioBlocks[gnuradio4-studio-blocks]
-    blocks --> incubator[gr4-incubator: opt-in]
     studioBlocks --> studio[gnuradio4-studio]
     control -. when selected .-> studio
 ```
 
 The reusable algorithm library lives in `gnuradio4-blocks/library/` and is
 built and installed with blocks. Its installed `gnuradio4Library` CMake package
-is available to incubator and out-of-tree consumers.
+is available to out-of-tree consumers.
 
 Control-plane compiles against core; the superbuild orders it after blocks so
 the standard runtime plugin catalog is available. Studio blocks build before

@@ -174,21 +174,6 @@ function(gr4_select_modules output)
     endforeach()
   endforeach()
 
-  # Compatibility with profiles written before module groups were introduced.
-  foreach(legacy_mapping
-      "GR4_ENABLE_INCUBATOR|gr4-incubator"
-      "GR4_ENABLE_CONTROL_PLANE|gnuradio4-control-plane"
-      "GR4_ENABLE_STUDIO|gnuradio4-studio-blocks,gnuradio4-studio")
-    string(REPLACE "|" ";" mapping_parts "${legacy_mapping}")
-    list(GET mapping_parts 0 legacy_variable)
-    list(GET mapping_parts 1 legacy_modules)
-    string(REPLACE "," ";" legacy_modules "${legacy_modules}")
-    if(DEFINED ${legacy_variable} AND NOT "${${legacy_variable}}" STREQUAL "")
-      if(${legacy_variable})
-        list(APPEND selected_modules ${legacy_modules})
-      endif()
-    endif()
-  endforeach()
   list(REMOVE_DUPLICATES selected_modules)
   list(REMOVE_DUPLICATES GR4_EXCLUDE_MODULES)
 

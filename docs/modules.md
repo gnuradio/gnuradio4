@@ -11,26 +11,22 @@ in named module groups.
 | --- | --- |
 | `base` | core, blocks (with the algorithm library) |
 | `full` | control-plane, Studio blocks and application |
-| `experimental` | incubator |
 | `applications` | control-plane, Studio blocks and application |
 
 Select groups, add a registered module, or remove an optional module:
 
 ```sh
-# Core stack plus incubator
-cmake --preset dev -DGR4_MODULE_GROUPS="base;experimental"
+# Core stack plus applications
+cmake --preset dev -DGR4_MODULE_GROUPS="base;applications"
 
 # Add one registered module and its required dependencies
-cmake --preset dev -DGR4_MODULES=gr4-incubator
+cmake --preset dev -DGR4_MODULES=gnuradio4-control-plane
 
-# Full profile plus incubator
-cmake --preset full -DGR4_MODULES=gr4-incubator
+# Full profile without the Studio application
+cmake --preset full -DGR4_EXCLUDE_MODULES=gnuradio4-studio
 ```
 
 Required dependencies are selected automatically. Excluding one is an error.
-The earlier `GR4_ENABLE_INCUBATOR`, `GR4_ENABLE_CONTROL_PLANE`, and
-`GR4_ENABLE_STUDIO` switches still include their module when set to `ON`; new
-profiles should use `GR4_EXCLUDE_MODULES` to disable modules.
 
 ## Register a module
 
@@ -98,12 +94,10 @@ repository's package scripts rather than `CMAKE_ARGS`.
 | `GR4_BUILD_PARALLEL_LEVEL` | empty | Nested CMake job limit |
 | `GR4_CORE_CMAKE_ARGS` | empty | Core-only CMake arguments |
 | `GR4_BLOCKS_CMAKE_ARGS` | empty | Blocks-only CMake arguments |
-| `GR4_INCUBATOR_CMAKE_ARGS` | empty | Incubator-only CMake arguments |
 | `GR4_CONTROL_PLANE_CMAKE_ARGS` | empty | Control-plane-only CMake arguments |
 | `GR4_STUDIO_BLOCKS_CMAKE_ARGS` | empty | Studio-blocks-only CMake arguments |
 | `GR4_CORE_REPOSITORY`, `GR4_CORE_REF` | GNU Radio, `main` | Core clone source and revision |
 | `GR4_BLOCKS_REPOSITORY`, `GR4_BLOCKS_REF` | GNU Radio, `main` | Blocks clone source and revision |
-| `GR4_INCUBATOR_REPOSITORY`, `GR4_INCUBATOR_REF` | GNU Radio, `main` | Incubator clone source and revision |
 | `GR4_CONTROL_PLANE_REPOSITORY`, `GR4_CONTROL_PLANE_REF` | GNU Radio, `main` | Control-plane clone source and revision |
 | `GR4_STUDIO_REPOSITORY`, `GR4_STUDIO_REF` | GNU Radio, `main` | Studio clone source and revision |
 | `GR4_BUILD_TESTING` | `ON` | Allow explicitly registered child-project tests |
