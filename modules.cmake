@@ -43,17 +43,6 @@ gr4_register_module(
   DEPENDS gnuradio4-core)
 
 gr4_register_module(
-  NAME gr4-incubator
-  TYPE CMAKE
-  SOURCE_DIR gr4-incubator
-  SOURCE_KEY INCUBATOR
-  OPTIONS_KEY INCUBATOR
-  REPOSITORY https://github.com/gnuradio/gr4-incubator.git
-  REF main
-  GROUPS experimental
-  DEPENDS gnuradio4-blocks)
-
-gr4_register_module(
   NAME gnuradio4-control-plane
   TYPE CMAKE
   SOURCE_DIR gnuradio4-control-plane

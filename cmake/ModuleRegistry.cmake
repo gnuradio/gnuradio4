@@ -176,7 +176,6 @@ function(gr4_select_modules output)
 
   # Compatibility with profiles written before module groups were introduced.
   foreach(legacy_mapping
-      "GR4_ENABLE_INCUBATOR|gr4-incubator"
       "GR4_ENABLE_CONTROL_PLANE|gnuradio4-control-plane"
       "GR4_ENABLE_STUDIO|gnuradio4-studio-blocks,gnuradio4-studio")
     string(REPLACE "|" ";" mapping_parts "${legacy_mapping}")
