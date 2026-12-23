@@ -61,19 +61,6 @@ option(GR4_ADDRESS_SANITIZER "Build child projects with AddressSanitizer" OFF)
 option(GR4_UB_SANITIZER "Build child projects with UndefinedBehaviorSanitizer" OFF)
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 
-# Deprecated compatibility switches. ON still includes the corresponding
-# modules; OFF and empty defer to module selection so stale preset caches do
-# not override GR4_MODULE_GROUPS.
-foreach(legacy_option
-    GR4_ENABLE_CONTROL_PLANE
-    GR4_ENABLE_STUDIO)
-  set(
-    "${legacy_option}"
-    ""
-    CACHE STRING "Deprecated enable override; use GR4_MODULE_GROUPS or GR4_MODULES")
-  set_property(CACHE "${legacy_option}" PROPERTY STRINGS "" ON OFF)
-endforeach()
-
 cmake_path(IS_ABSOLUTE CMAKE_INSTALL_LIBDIR install_libdir_is_absolute)
 if(install_libdir_is_absolute)
   set(GR4_INSTALL_LIBDIR_FULL "${CMAKE_INSTALL_LIBDIR}")
