@@ -47,7 +47,6 @@ if(httplib_FOUND AND TARGET httplib::httplib
    AND (NOT httplib_VERSION OR httplib_VERSION VERSION_GREATER_EQUAL 0.18.1))
   list(APPEND installed_packages HTTPLIB)
 elseif(NOT httplib_FOUND AND NOT GR4_HTTPLIB_REQUIRES_CONFIG AND PkgConfig_FOUND)
-  # Studio blocks still accept cpp-httplib through pkg-config.
   pkg_check_modules(GR4_SYSTEM_HTTP QUIET cpp-httplib>=0.18.1)
   if(GR4_SYSTEM_HTTP_FOUND)
     list(APPEND installed_packages HTTPLIB)

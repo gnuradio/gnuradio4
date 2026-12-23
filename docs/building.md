@@ -10,6 +10,7 @@ The core stack uses C++23 and requires:
 - CMake 3.27 or newer
 - Ninja
 - Git
+- `patch` when building vir-simd or libsoundio from source
 - GCC 14 or newer (GCC 15+ recommended), or a current Clang (Clang 20+
   recommended)
 
@@ -27,8 +28,9 @@ installed in the active profile's prefix. It reports which compatible
 packages it found during configuration. Missing or incompatible packages are
 built from source by `gnuradio4-deps`.
 
-To build the selected dependencies from their pinned sources even when
-compatible packages are installed, configure with:
+The workspace reuses a compatible package from an earlier build even if
+`gnuradio4-deps` has since updated its pin. Set `PREFER_SYSTEM_PACKAGES=OFF`
+to build the selected dependencies from the current pins.
 
 ```sh
 cmake --preset full -DPREFER_SYSTEM_PACKAGES=OFF

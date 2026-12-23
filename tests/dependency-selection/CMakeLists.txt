@@ -91,26 +91,30 @@ set(GR4_EXTRA_CMAKE_ARGS
   "-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE:STRING=ONLY"
   "-DBoost_NO_SYSTEM_PATHS:BOOL=ON"
   "-DBoost_INCLUDE_DIR:PATH=${boost_include_dir}")
-set(full_modules "gnuradio4-core;gnuradio4-blocks;gnuradio4-control-plane;gnuradio4-studio-blocks")
-gr4_dependency_package_args(full_args "${lookup_prefix}" "${full_modules}" ${toolchain_args})
-if("-DENABLE_BOOST:BOOL=OFF" IN_LIST full_args OR "-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST full_args)
+set(base_modules "gnuradio4-core;gnuradio4-blocks")
+gr4_dependency_package_args(control_args "${lookup_prefix}" "${base_modules};gnuradio4-control-plane" ${toolchain_args})
+if("-DENABLE_BOOST:BOOL=OFF" IN_LIST control_args OR "-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST control_args)
   message(FATAL_ERROR "Control Plane requires Boost and httplib CMake packages, even with testing disabled")
 endif()
 
+gr4_dependency_package_args(studio_args "${lookup_prefix}" "${base_modules};gnuradio4-studio-blocks" ${toolchain_args})
+if("-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST studio_args)
+  message(FATAL_ERROR "Studio blocks require the httplib CMake package even without Control Plane or tests")
+endif()
+
 if(PkgConfig_FOUND)
-  list(REMOVE_ITEM full_modules gnuradio4-control-plane)
-  gr4_dependency_package_args(studio_args "${lookup_prefix}" "${full_modules}" ${toolchain_args})
-  if(NOT "-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST studio_args)
-    message(FATAL_ERROR "Studio blocks without Control Plane or core/blocks tests should accept cpp-httplib.pc")
+  gr4_dependency_package_args(base_args "${lookup_prefix}" "${base_modules}" ${toolchain_args})
+  if(NOT "-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST base_args)
+    message(FATAL_ERROR "Core and blocks without tests should accept cpp-httplib.pc")
   endif()
   list(APPEND GR4_EXTRA_CMAKE_ARGS "-DENABLE_TESTING:BOOL=ON")
-  gr4_dependency_package_args(test_args "${lookup_prefix}" "${full_modules}" ${toolchain_args})
+  gr4_dependency_package_args(test_args "${lookup_prefix}" "${base_modules}" ${toolchain_args})
   if("-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST test_args)
     message(FATAL_ERROR "Native core/blocks tests also require the httplib CMake package")
   endif()
 endif()
 
-# Confirm that compatible package configs are accepted for Control Plane.
+# Confirm that both consumers accept compatible package configs.
 set(config_prefix "${CMAKE_CURRENT_BINARY_DIR}/config-fixture")
 set(boost_config_dir "${config_prefix}/lib/cmake/Boost")
 set(httplib_config_dir "${config_prefix}/lib/cmake/httplib")
@@ -127,4 +131,8 @@ set(GR4_EXTRA_CMAKE_ARGS
 gr4_dependency_package_args(config_args "${config_prefix}" "gnuradio4-control-plane" ${toolchain_args})
 if(NOT "-DENABLE_BOOST:BOOL=OFF" IN_LIST config_args OR NOT "-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST config_args)
   message(FATAL_ERROR "Control Plane should reuse compatible Boost and httplib CMake packages")
+endif()
+gr4_dependency_package_args(studio_config_args "${config_prefix}" "gnuradio4-studio-blocks" ${toolchain_args})
+if(NOT "-DENABLE_HTTPLIB:BOOL=OFF" IN_LIST studio_config_args)
+  message(FATAL_ERROR "Studio blocks should reuse a compatible httplib CMake package")
 endif()
