@@ -77,7 +77,8 @@ gr4_register_module(
   DEPENDS gnuradio4-blocks
   CMAKE_ARGS
     "-DCMAKE_CXX_FLAGS_INIT:STRING=-D_GLIBCXX_USE_TBB_PAR_BACKEND=0"
-    "-DCMAKE_PROJECT_INCLUDE:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/StudioBlockSetup.cmake")
+    # Clear the removed Studio setup script from existing build trees.
+    "-UCMAKE_PROJECT_INCLUDE")
 
 gr4_register_module(
   NAME gnuradio4-studio

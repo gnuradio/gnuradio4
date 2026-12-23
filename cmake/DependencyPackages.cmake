@@ -21,11 +21,12 @@ function(gr4_dependency_package_args output prefix_path selected_modules)
       list(APPEND generator_args -T "${CMAKE_GENERATOR_TOOLSET}")
     endif()
 
-    # Control Plane and native core/blocks tests require the httplib CMake
-    # package. Studio blocks also accept pkg-config. Match the selected
-    # components and gr4_add_project's testing defaults and arg precedence.
+    # Control Plane and native Studio blocks require the httplib CMake
+    # package even without tests. For core and blocks, match gr4_add_project's
+    # testing defaults and argument precedence.
     set(httplib_requires_config OFF)
-    if("gnuradio4-control-plane" IN_LIST selected_modules)
+    if("gnuradio4-control-plane" IN_LIST selected_modules OR
+       "gnuradio4-studio-blocks" IN_LIST selected_modules)
       set(httplib_requires_config ON)
     endif()
     foreach(module gnuradio4-core gnuradio4-blocks)

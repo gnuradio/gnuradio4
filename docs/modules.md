@@ -28,10 +28,11 @@ cmake --preset full -DGR4_MODULES=gr4-incubator
 ```
 
 Required dependencies are selected automatically. Excluding one is an error.
-When `GR4_FETCH_DEPS` is enabled, core requires `gnuradio4-deps`.
 The earlier `GR4_ENABLE_INCUBATOR`, `GR4_ENABLE_CONTROL_PLANE`, and
 `GR4_ENABLE_STUDIO` switches still include their module when set to `ON`; new
 profiles should use `GR4_EXCLUDE_MODULES` to disable modules.
+
+When `GR4_FETCH_DEPS` is enabled, core requires `gnuradio4-deps`.
 
 ## Register a module
 
