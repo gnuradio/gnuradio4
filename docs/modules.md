@@ -27,11 +27,28 @@ cmake --preset full -DGR4_EXCLUDE_MODULES=gnuradio4-studio
 ```
 
 Required dependencies are selected automatically. Excluding one is an error.
-The earlier `GR4_ENABLE_CONTROL_PLANE` and
-`GR4_ENABLE_STUDIO` switches still include their module when set to `ON`; new
-profiles should use `GR4_EXCLUDE_MODULES` to disable modules.
 
 When `GR4_FETCH_DEPS` is enabled, core requires `gnuradio4-deps`.
+
+### Migrate from the old enable switches
+
+Update local presets and build scripts before reconfiguring. CMake can retain
+the old switches in an existing cache and silently omit the requested modules.
+
+| Removed option | Replacement |
+| --- | --- |
+| `-DGR4_ENABLE_CONTROL_PLANE=ON` | `-DGR4_MODULES=gnuradio4-control-plane` |
+| `-DGR4_ENABLE_STUDIO=ON` | `-DGR4_MODULES=gnuradio4-studio` |
+
+If you already set `GR4_MODULES`, append the names to the same semicolon-separated
+list. For example, to select both applications and their dependencies, run
+
+```sh
+cmake --preset dev -DGR4_MODULES="gnuradio4-control-plane;gnuradio4-studio"
+```
+
+Remove old switches set to `OFF` or left empty. They already deferred to module
+selection. Check the `Modules:` line in the configure output to verify the result.
 
 ## Register a module
 
