@@ -118,8 +118,7 @@ cmake --build --preset dev --target sources
 ```
 
 Use `full` instead of `dev` to enable the ZeroMQ, SDR, and Audio block families
-and include control-plane and Studio. Select the `experimental` module group
-separately to include incubator.
+and include control-plane and Studio.
 Remove one child's build state without deleting its source or shared prefix:
 
 ```sh
@@ -143,13 +142,6 @@ cmake --build --preset full --target gnuradio4-studio-blocks
 cmake --build --preset full --target gnuradio4-studio
 ```
 
-Configure incubator explicitly before building its target:
-
-```sh
-cmake --preset dev -DGR4_MODULES=gr4-incubator
-cmake --build --preset dev --target gr4-incubator
-```
-
 ## macOS with Homebrew
 
 The Apple Clang supplied by the Command Line Tools can be too old for the
@@ -167,7 +159,8 @@ cmake --build --preset dev-mac
 source build/dev-mac/activate.sh
 ```
 
-Use `full-mac` for the complete workspace. It also needs Node.js 22 and npm.
+The `full-mac` profile inherits `full` and builds core, blocks, control-plane,
+and Studio. It also needs Node.js 22 and npm.
 If ccache cannot write to its cache directory:
 
 ```sh
@@ -189,7 +182,7 @@ Keep local profiles in ignored `CMakeUserPresets.json`:
       "cacheVariables": {
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/my-radio",
         "GR4_BUILD_PARALLEL_LEVEL": "4",
-        "GR4_MODULE_GROUPS": "base;experimental",
+        "GR4_MODULE_GROUPS": "base;applications",
         "GR4_BLOCKS_CMAKE_ARGS": "-DENABLE_EXAMPLES=OFF"
       }
     }

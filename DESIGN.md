@@ -13,7 +13,7 @@ The manifest's build ordering is more specific than that conceptual view:
 
 - Blocks consumes the installed Core package and builds the algorithm library
   in its `library/` directory.
-- Incubator and Studio blocks build after Blocks.
+- Studio blocks build after Blocks.
 - Control Plane compiles against Core. The superbuild schedules it after
   Blocks so the normal runtime plugin catalog is available.
 - The Node Studio application shares its checkout with Studio blocks. When
