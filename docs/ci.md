@@ -15,14 +15,14 @@ It exports `CMAKE_BUILD_PARALLEL_LEVEL=4`, limiting nested CMake builds. The
 component repositories retain ownership of unit and QA tests as well as broader
 compiler, platform, sanitizer, coverage, and WebAssembly matrices. The
 superbuild gate covers the installed SDK, plugin discovery, and control-plane
-integration; component QA—including incubator QA—runs in its owning repository.
+integration; component QA runs in its owning repository.
 
 Manual runs accept a space-separated `cmake_options` value for coordinated
 branch or fork testing:
 
 ```sh
 gh workflow run ci.yml \
-  -f cmake_options="-DGR4_INCUBATOR_REPOSITORY=https://github.com/me/gr4-incubator.git -DGR4_INCUBATOR_REF=my-branch"
+  -f cmake_options="-DGR4_BLOCKS_REPOSITORY=https://github.com/me/gnuradio4-blocks.git -DGR4_BLOCKS_REF=my-branch"
 ```
 
 Each override must be one shell word. Without overrides, CI follows the module

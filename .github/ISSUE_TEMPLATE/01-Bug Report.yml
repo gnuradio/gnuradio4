@@ -12,7 +12,6 @@ body:
         [Core](https://github.com/gnuradio/gnuradio4-core),
         [Blocks](https://github.com/gnuradio/gnuradio4-blocks) (algorithm library
         under `library/`),
-        [Incubator](https://github.com/gnuradio/gr4-incubator),
         [Control Plane](https://github.com/gnuradio/gnuradio4-control-plane), or
         [Studio](https://github.com/gnuradio/gnuradio4-studio).
 
