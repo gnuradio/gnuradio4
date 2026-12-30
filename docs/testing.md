@@ -1,9 +1,14 @@
 # Testing
 
-Tests remain owned by their component repositories. Run an individual child
-test tree after building its profile:
+Tests remain owned by their component repositories and run in their CI. The
+workspace profiles do not build the core or blocks tests. To build and run them
+from the workspace, enable them for each component when configuring:
 
 ```sh
+cmake --preset dev \
+  -DGR4_CORE_CMAKE_ARGS=-DENABLE_TESTING=ON \
+  -DGR4_BLOCKS_CMAKE_ARGS=-DENABLE_TESTING=ON
+cmake --build --preset dev
 ctest --test-dir build/dev/projects/gnuradio4-core --output-on-failure
 ctest --test-dir build/dev/projects/gnuradio4-blocks --output-on-failure
 ```
